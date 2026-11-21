@@ -3,7 +3,7 @@ set -e
 
 # display the hello message
 echo "#########################################################################"
-echo "WELCOME TO THE HANDTOP PATCHER V1.0!"
+echo "WELCOME TO THE HANDTOP PATCHER V1.1!"
 echo "#########################################################################"
 echo "It will try to patch the handtop image to make it run on other Anbernic's"
 echo "Allwinner H700 based handhelds. It may not work properly."
@@ -22,6 +22,10 @@ sudo mount -v /dev/loop0p2 mnt/root
 echo ""
 echo "3. Patching the boot partition:"
 sudo rm -fv mnt/boot/device_trees/*
+sudo rm -fv mnt/boot/extlinux/extlinux.conf
+sudo mkdir mnt/boot/overlays
+sudo cp -v overlays/* mnt/boot/overlays
+sudo cp -v patches/extlinux.conf mnt/boot/extlinux
 sudo cp -v dtb/* mnt/boot/device_trees
 cd mnt/boot
 sudo rm -fv dtb.img dtb-rocknix.img dtb-rev6.img dtb-regular.img panel.txt rg35xxh-input.conf
@@ -31,12 +35,14 @@ cd ../..
 echo ""
 echo "4. Patching the rootfs:"
 sudo mkdir mnt/root/home/rg/.config/joystick-leds
+sudo mkdir mnt/root/etc/systemd/system/suspend.target.wants
 sudo cp -v service/settings.conf mnt/root/home/rg/.config/joystick-leds
 sudo cp -v service/joystick-leds.py mnt/root/usr/local/bin
 sudo cp -v service/joystick-leds.service mnt/root/etc/systemd/system
 sudo mkdir mnt/root/home/rg/.config/Thunar
 sudo cp -v patches/uca.xml mnt/root/home/rg/.config/Thunar
 cd mnt/root
+sudo ln -sv etc/systemd/system/joystick-leds.service etc/systemd/system/suspend.target.wants/joystick-leds.service
 sudo ln -sv etc/systemd/system/joystick-leds.service etc/systemd/system/multi-user.target.wants/joystick-leds.service
 sudo rm -fv etc/systemd/system/multi-user.target.wants/rg35xxh-panel.service
 sudo chmod -v 755 usr/local/bin/joystick-leds.py
